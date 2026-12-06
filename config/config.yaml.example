@@ -1,0 +1,98 @@
+# ============================================================
+# 股票分析系统配置样例
+#
+#   cp config/config.yaml.example config/config.yaml
+#
+# config/config.yaml 是本地配置，已被 .gitignore 忽略（可以安全地写密钥）。
+# 所有 api_key 留空时会从 .env 读取：
+#   LLM_API_KEY / LLM_BASE_URL / LLM_MODEL
+#   LLM_QUICK_API_KEY / LLM_QUICK_BASE_URL / LLM_QUICK_MODEL
+#   LLM_DEEP_API_KEY  / LLM_DEEP_BASE_URL  / LLM_DEEP_MODEL
+# ============================================================
+
+llm:
+  # 代码只走 OpenAI 兼容协议；provider 保留 custom 即可
+  provider: "custom"
+
+  # quick：意图识别、分析师、多空辩论、交易员、风控（高频调用）
+  quick:
+    model: "deepseek-flash"
+    base_url: "https://api.deepseek.com"
+    api_key: ""
+    temperature: 0.7
+    max_tokens: 8192
+    timeout: 60
+    # DeepSeek 的思考模式默认开启，必须显式 false 才会关闭；
+    # 思考模式下 temperature 不生效。
+    thinking: false
+
+  # deep：研究经理、投资组合经理（关键决策，开启思考）
+  deep:
+    model: "deepseek-flash"
+    base_url: "https://api.deepseek.com"
+    api_key: ""
+    temperature: 0.7
+    # 思维链与正文共用这个预算，给少了正文会被截断
+    max_tokens: 65536
+    timeout: 180
+    thinking: true
+    # reasoning_effort: "high"   # 可选 low / high / max
+
+  # ---- 切换到其他 OpenAI 兼容端点时，只改上面 quick/deep 的 model 与 base_url ----
+  # 通义千问 DashScope: https://dashscope.aliyuncs.com/compatible-mode/v1  (qwen-plus / qwen-max)
+  # 阿里 Token Plan:     https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+  # DeepSeek 官方:       https://api.deepseek.com（不要加 /v1）
+  # 注意：deepseek-chat / deepseek-reasoner 已于 2026-07-24 废弃，
+  #      非 DeepSeek 端点不要写 thinking（None 表示不下发该参数）。
+
+# 数据源（DuckDB 之外用于补缺的在线源）
+data_sources:
+  eastmoney:
+    enabled: true
+  akshare:
+    enabled: true
+
+# 新闻搜索：DeepSeek Search API（独立计费，5 元 / 1000 次成功请求）
+# 不配置也能跑，只是新闻分析师拿不到外部新闻。
+news:
+  search:
+    provider: "deepseek"   # deepseek | off
+    base_url: "https://api.deepseek.com"
+    api_key: ""            # 留空依次读 DEEPSEEK_API_KEY、LLM_API_KEY
+    lookback_days: 14
+    max_results: 10
+    timeout: 15
+    enable_industry: true
+
+analysis:
+  position:
+    benchmark: "000300"
+    risk_free_rate: 0.03
+  market:
+    indices:
+      - code: "000001"
+        name: "上证指数"
+      - code: "399001"
+        name: "深证成指"
+      - code: "399006"
+        name: "创业板指"
+      - code: "000300"
+        name: "沪深300"
+
+storage:
+  type: "duckdb"
+  duckdb:
+    path: "./data/warehouse/stock.duckdb"
+
+cache:
+  enabled: true
+  type: "file"
+  file:
+    path: "./data/cache"
+  expire:
+    market_data: 3600
+    financial_data: 86400
+    news_data: 1800
+
+logging:
+  level: "INFO"

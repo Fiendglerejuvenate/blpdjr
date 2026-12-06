@@ -1,0 +1,10 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# --basetemp 不能省：受限沙箱下 /tmp/pytest-of-* 的 mkdir 会被拦，
+# 用 tmp_path 的测试会误报 FileExistsError。
+addopts = "-q --basetemp=./.pytest_tmp -m 'not live'"
+markers = [
+    "live: 需要真实 LLM/网络，默认不跑（pytest -m live 手动执行）",
+    "slow: 耗时较长的用例",
+]

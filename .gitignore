@@ -1,0 +1,120 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Environments
+.env
+.env.local
+.env.*.local
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# AI tool local config
+.zcode/
+.claude/
+.workbuddy/
+
+# Project specific
+# 仅忽略根目录 data/（原始数据、DuckDB 仓库、缓存），不应误伤 src/data 源码
+/data/
+logs/
+*.db
+*.sqlite
+*.sqlite3
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local config
+config/config.yaml
+
+# Secrets and credentials
+*.pem
+*.key
+secrets/
+.secrets
+
+# Output files
+# 运行时产物：conversation/agent.py 的 export_report 每次退出都会重写
+intent_stats_report.json
+*.bak-*
+output/
+results/
+*.csv
+*.xlsx
+*.xls
+!examples/*.csv
+
+# pytest 临时目录（沙箱下 /tmp 的 mkdir 会被拦，需用 --basetemp 指到工作区）
+.pytest_tmp/
+
+# 本地分析报告与运行时记忆（不发布）
+/.deepcheck.md
+/memory/

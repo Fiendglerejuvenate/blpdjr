@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A 股智能分析工作台</title>
+<link rel="stylesheet" href="/static/styles.css">
+<script>
+/* 首屏主题：先于样式绘制，避免亮暗切换时的闪白 */
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("sa.theme"); } catch (e) { saved = null; }
+  var dark = saved ? saved === "dark"
+    : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+
+  /* 首屏侧栏：用户显式选择优先，否则窄屏默认收起，避免先画宽栏再收窄 */
+  var sidebar = null;
+  try { sidebar = localStorage.getItem("sa.sidebar"); } catch (e) { sidebar = null; }
+  if (sidebar !== "collapsed" && sidebar !== "expanded") {
+    sidebar = window.innerWidth < 1180 ? "collapsed" : "expanded";
+  }
+  document.documentElement.setAttribute("data-sidebar", sidebar);
+
+  /* 首屏结果区：同一套逻辑，窄屏默认收起，手动选择优先 */
+  var ws = null;
+  try { ws = localStorage.getItem("sa.ws"); } catch (e) { ws = null; }
+  if (ws !== "collapsed" && ws !== "expanded") {
+    ws = window.innerWidth < 1180 ? "collapsed" : "expanded";
+  }
+  document.documentElement.setAttribute("data-ws", ws);
+})();
+</script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div>A 股智能分析<small>多智能体 · 本地工作台</small></div>
+      <button class="side-toggle" id="btnSide" type="button" aria-controls="sidebar" aria-expanded="true" title="收起侧栏">⟨</button>
+    </div>
+    <div class="side-section">
+      <div class="side-label">历史分析</div>
+      <div id="history"></div>
+    </div>
+    <div class="side-foot">
+      <div class="status-line"><span>Quick 模型</span><b id="stQuick">—</b></div>
+      <div class="status-line"><span>Deep 模型</span><b id="stDeep">—</b></div>
+      <div class="status-line status-date"><span>数据截至</span><b class="num" id="stData">—</b></div>
+      <div class="side-foot-actions">
+        <button class="btn sm" id="btnTheme" type="button" title="切换主题"><span class="glyph" aria-hidden="true">◐</span><span class="lbl">切换主题</span></button>
+        <button class="btn sm" id="btnReset" type="button" title="新对话"><span class="glyph" aria-hidden="true">＋</span><span class="lbl">新对话</span></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="conv">
+    <div class="conv-scroll" id="conv" aria-live="polite"></div>
+    <form class="composer" id="composer">
+      <div class="composer-box">
+        <textarea id="input" rows="1" placeholder="分析平安银行、深度分析 600519、找几只低估值的银行股…"></textarea>
+        <button class="send" id="btnSend" type="submit" aria-label="发送">↑</button>
+      </div>
+      <div class="composer-hint">
+        <span>Enter 发送 · Shift+Enter 换行</span>
+        <span>深度分析约 5–10 分钟，可离开本页，完成后在历史里查看</span>
+      </div>
+    </form>
+  </main>
+
+  <section class="ws empty-ws" id="ws"></section>
+  <button class="ws-toggle" id="btnWs" type="button" aria-controls="ws" aria-expanded="true" title="收起结果区">⟩</button>
+</div>
+
+<script src="/static/md.js"></script>
+<script src="/static/kline.js"></script>
+<script src="/static/result.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
